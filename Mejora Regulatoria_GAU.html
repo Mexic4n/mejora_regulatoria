@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscador de Mejora Regulatoria</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f0f8ff;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #3498db;
+        }
+        .search-sections-container {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .search-section {
+            flex: 1;
+            padding: 25px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+        .search-section h2 {
+            margin-top: 0;
+            color: #3498db;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            background-color: #fff;
+            transition: border-color 0.3s;
+        }
+        select:focus, input:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 5px rgba(52, 152, 219, 0.5);
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .result-section {
+            margin-top: 20px;
+            padding: 25px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+        .result-section h2 {
+            margin-top: 0;
+            color: #2c3e50;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        .solution-content {
+            white-space: pre-line;
+            line-height: 1.6;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .no-results {
+            color: #e74c3c;
+            font-style: italic;
+            text-align: center;
+            padding: 20px;
+        }
+        .incidencias-container {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 15px;
+            background-color: #fff;
+            margin-top: 10px;
+        }
+        .incidencia-item {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .incidencia-item:hover {
+            background-color: #f0f7ff;
+        }
+        .incidencia-item:last-child {
+            border-bottom: none;
+        }
+        .selected {
+            background-color: #e1f0ff;
+            border-left: 3px solid #3498db;
+        }
+        .search-highlight {
+            background-color: #fffacd;
+            padding: 2px;
+            border-radius: 3px;
+        }
+        .category-badge {
+            display: inline-block;
+            background-color: #3498db;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-right: 10px;
+        }
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            .search-sections-container {
+                flex-direction: column;
+            }
+            .search-section, .result-section {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Buscador de Mejora Regulatoria</h1>
+        
+        <div class="search-sections-container">
+            <div class="search-section">
+                <h2>Búsqueda por Categoría e Incidencia</h2>
+                <div class="form-group">
+                    <label for="categoria">Seleccione Categoría:</label>
+                    <select id="categoria">
+                        <option value="">Todas las categorías</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="incidencia">Seleccione Incidencia Detectada:</label>
+                    <div id="incidencias-container" class="incidencias-container">
+                        <p class="no-results">Seleccione una categoría para ver las incidencias</p>
+                    </div>
+                </div>
+                <button id="buscarBtn">Buscar Solución</button>
+            </div>
+            
+            <div class="search-section">
+                <h2>Búsqueda por Palabra Clave</h2>
+                <div class="form-group">
+                    <label for="palabraClave">Ingrese palabra clave:</label>
+                    <input type="text" id="palabraClave" placeholder="Escriba una palabra para buscar en incidencias y soluciones">
+                </div>
+                <button id="buscarPalabraBtn">Buscar por Palabra</button>
+            </div>
+        </div>
+        
+        <div class="result-section">
+            <h2>Resultado:</h2>
+            <div id="resultado" class="solution-content">
+                <p class="no-results">Realice una búsqueda para ver los resultados</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Datos completos con los 31 puntos
+        const datos = [
+            {
+                categoria: "NOTIFICACIÓN",
+                incidencia: "1. Falta de lectura en avisos de pago",
+                solucion: "· Cada jefatura deberá registrar en el sistema de mensajería la situación reportada por el promotor (medidor no visible, obstrucción, falta de acceso, etc.)\n\n· SÍ el usuario presenta fotografía de lectura de medidor se verificará la fecha de la imagen para garantizar sea reciente y se cargará en sistema de gestión de lecturas.\n· Sí el usuario no tiene historial de consumo, el cálculo presuntivo deberá realizarse considerando el número de personas que habitan la vivienda 10m³ por c/u.\n· Registrar la lectura presuntiva aplicada y dejar constancia del ajuste en el sistema para su validación futura."
+            },
+            {
+                categoria: "NOTIFICACIÓN",
+                incidencia: "2. Reimpresión de avisos de pago",
+                solucion: "· Se omite el pago del mismo siempre y cuando el usuario haya realizado pago anual.\n\n· Sí el usuario no ha recibido previamente su aviso de pago y el adeudo es igual o menor a 2 periodos vencidos, se podrá generar y entregar el aviso sin costo alguno, si es mayor a 3 periodos se deberá informar que para emitir un nuevo aviso deberá cubrir el costo administrativo correspondiente"
+            },
+            {
+                categoria: "NOTIFICACIÓN",
+                incidencia: "3. Usuario notifica que nunca ha recibido avisos de pago",
+                solucion: "· Confirmación de datos:\nVerificar en el sistema VITAL los datos del titular: domicilio, número de cuenta y ubicación geográfica.\n\n· Validación de ruta:\nConfirmar si la cuenta se encuentra registrada en una ruta o de lo contario asignar ruta correcta desde padrón de usuarios, en el apartado de catastral."
+            },
+            {
+                categoria: "CONVENIOS",
+                incidencia: "4. Convenios de pago por:\n\n*Pagos vencidos acumulados\n*Solicitud por cambio de ramal\n(solo aplica si el usuario cubre con el 50% del monto del presupuesto total y el resto en 2 mensualidades).\n*Instalación de toma nueva de agua o drenaje (con previa autorización).",
+                solucion: "\n• DOMESTICO adeudos a partir de $2,000 dando un 25% de pago inicial y máximo 4 parcialidades, si es mayor a, se pondrá a consideración máximo 10 parcialidades.\n\n• COMERCIAL a partir de $5,000 con un pago inicial del 25% Y PARCIALIDADES NO MENORES A $900\n\n• INDUSTRIAL: 30% DE PAGO INICIAL *SOLO SI PAGA EN UNA SOLA EXHIBICION SE PODRA CONDONAR EL 50% DEL ADEUDO EN RECARGOS  \n\n• NOTA IMPORTANTE (no se podrá incluir ningún concepto de reconexión ni suspensión dentro del convenio)."
+            },
+            {
+                categoria: "CONVENIOS",
+                incidencia: "5. CONVENIOS, RESTRUCTURACIÓN Y PAGOS\n\n(Se ha identificado que en algunos casos el personal auxiliar administrativo se niega a brindar atención o realizar trámites relacionados con reestructuración o pagos cuando quien se presenta no es el titular de la cuenta. Esta practica ha generado molestias y retrasos, ya que muchos usuarios envían a familiares o representantes con documentación valida, especialmente en casos de adultos mayores, ausencias por trabajo, etc.",
+                solucion: "• Toda reestructuración puede ser solicitada por el usuario representante que acuda en ese momento, sin importar que no sea el titular registrado en el sistema.\n\n• (NOTA IMPORTANTE: Cuando la persona que realiza el convenio no es el titular de la cuenta, por ningún motivo se le deberá dar titularidad en dicho documento.)\n\n• PASOS A SEGUIR: Se deberá poner en representante el nombre del titular del contrato, en identificación se pondrá sin documento y se firmará por ausencia."
+            },
+            {
+                categoria: "VERIFICACIÓN",
+                incidencia: "6. Verificación por falta de servicio",
+                solucion: "*Se informa al ciudadano que, ante su reporte por falta total del servicio, se enviará una cuadrilla para realizar la verificación correspondiente a su domicilio con un costo de $126.38 el cual deberá cubrirse previamente para poder programar la visita"
+            },
+            {
+                categoria: "CONSTANCIA",
+                incidencia: "7. CONSTANCIA DE NO SERVICIO\n\nDescripción de la incidencia: \"constancia de no servicio\". La expedición de la constancia de no servicio es un trámite necesario para respaldar situaciones legales, fiscales o administrativas en las que se requiera demostrar que an inmueble no cuenta con suministro de agua potable o drenaje. Este protocolo garantiza la verificación adecuada y la emisión de documentación oficial y confiable.",
+                solucion: "· Se recibe y revisa la siguiente documentación:\n· Escritura del inmueble.\n· Boleta predial del ejercicio fiscal vigente.\n· Identificación oficial del titular (INE).\n· Fotografía de la fachada del domicilio.\n· Geolocalización impresa del inmueble.\n· Posteriormente, se canaliza al área de infraestructura para visita técnica de verificación en campo de que el inmueble no cuenta con los servicios.\n· Una vez realizada la verificación, se genera el cobro correspondiente por la emisión de la constancia.\n· Se toma copia del comprobante de pago para integrarlo al expediente del usuario.\n· Se procede con la elaboración de la constancia por escrito y se canaliza para su firma por la autoridad competente.\nSe informa al ciudadano que la constancia estará disponible para su entrega en un plazo de dos a tres días hábiles."
+            },
+            {
+                categoria: "CONSTANCIA",
+                incidencia: "8. Descripción de la incidencia: \"constancia de no adeudo\"\n\nEste protocolo regula el procedimiento para la expedición de constancia que acreditan la inexistencia de adeudos en el servicio de agua potable y drenaje, garantizando transparencia, control documental y atención oportuna a los usuarios.",
+                solucion: "El ciudadano acude al área de atención a usuarios para solicitar la constancia de no adeudo.\n\nSe realiza la recepción y revisión de los siguientes documentos:\n. Escritura del inmueble.\n. Boleta predial correspondiente al ejercicio fiscal vigente.\n. Identificación oficial del titular (INE) \n. Fotografía de la fachada del domicilio.\n. Geolocalización impresa del inmueble. \n\nUna vez verificado que el servicio se encuentra al corriente en sus pagos, se genera el cobro correspondiente a la expedición de la constancia.\nSe toma copia del comprobante de pago, la cual se integra al expediente del usuario.\nPosteriormente, se elabora la constancia por escrito y se somete a la firma de la autoridad competente.\nSe notifica al ciudadano que podrá recoger la constancia en un plazo de dos a tres días hábiles."
+            },
+            {
+                categoria: "CORTE AGUA",
+                incidencia: "9. Descripción de la incidencia: \"cortes de agua\"",
+                solucion: "Protocolo de actuación.\n\n• Al presentarse el usuario para aclarar cargos por suspensión y reconexión, el personal administrativo deberá verificar en sistema la fecha del corte y la fecha del pago o convenio.\n• Si se confirma que el pago o convenio se realizó el mismo día en que se ejecuto el corte del servicio, se procederá a eliminar los conceptos de suspensión y reconexión del adeudo, considerándolo como una acción simultanea no atribuible al usuario.\n• En estos casos, se deberá informar y exhortar al usuario a mantenerse al corriente en sus pagos, a fin de evitar situaciones similares en el futuro.\n• En caso de que el pago o convenio haya sido realizado en una fecha distinta a la ejecución del corte, se mantendrán cargados los conceptos de suspensión y reconexión, conforme a la normativa vigente."
+            },
+            {
+                categoria: "PADRÓN",
+                incidencia: "10. Procedimiento para depuración del patrón de usuarios.\n\n\"la depuración del padrón de usuarios es un proceso administrativo que permite mantener actualizada la base de datos institucional, eliminando duplicidades, corrigiendo inconsistencias y dando de baja cuentas inactivas o improcedentes. este procedimiento es fundamental para asegurar la precisión en la facturación, la atención al usuario y la planeación operativa.",
+                solucion: "PROTOCOLO DE ACTUACIÓN \n\n. Extracción de información: Se descarga del sistema institucional al padrón actualizado de usuarios para su análisis y revisión. \n. Detección y verificación de cuentas duplicadas: Se realiza una revisión minuciosa para identificar cuentas duplicadas o con datos inconsistentes. Esta información se complementa con la verificación física por parte del personal operativo en campo.\n. Cotejo y actualización en sistema: Se coteja los datos recopilados con la información oficial. Posteriormente, se realizan las acciones correctivas en el sistema: baja de cuentas duplicadas, fusión de registros o actualización de datos conforme a lo verificado."
+            },
+            {
+                categoria: "VERIFICACIÓN",
+                incidencia: "11. \"Verificación por falta de servicio\" \n\nEste protocolo tiene como objetivo establecer el procedimiento para atender solicitudes de verificación técnica derivadas de reportes ciudadanos por baja presión o interrupciones parciales en el suministro de agua potable. Su adecuada aplicación permite identificar afectaciones en la red y canalizar acciones correctivas de manera eficiente.",
+                solucion: "Protocolo de actuación\n\n• El ciudadano podrá solicitar una verificación técnica si experimenta baja presión o falta de suministro en su domicilio, sin causa aparente.\n• Para agendar la visita, se solicita la siguiente información:\n• Nombre completo del titular del servicio\n• Número telefónico de contacto\n• Calle\n• Colonia\n• Referencia del domicilio\n• Se informa al ciudadano que el personal técnico acudirá en un plazo estimado de 24 a72 horas."
+            },
+            {
+                categoria: "FUGA",
+                incidencia: "12. FUGAS DE AGUA \n\nEn el proceso de atención a usuarios, se presentan reportes relacionados con fugas de agua en la vía pública o inmediaciones de los predios. Anteriormente, la Gerencia de Atención a usuarios no intervenía en este tipo de incidencias; sin embargo, actualmente está autorizada para ejecutar reparaciones cuando la fuga se localiza desde la guarnición hasta el cuadro de medidor, siempre que las condiciones técnicas lo permitan\nAnte este cambio de procedimiento, es fundamental establecer de forma clara y uniforme cuando la atención correspondiente a la gerencia a usuarios y cuando debe ser canalizada a la gerencia de infraestructura, con el fin de evitar retrasos, duplicidad de acciones o falta de respuesta adecuada.",
+                solucion: ". PROTOCOLO DE ACTUACIÓN\n\n*Recibir el reporte del usuario y verificar con precisión la ubicación de la fuga, delimitando si esta dentro del rango de intervención de la gerencia de atención a usuarios.\n. La gerencia de atención a usuarios si ejecuta reparaciones cuando la fuga se encuentra:\n. En la guarnición o banqueta del predio.\n. Desde la guarnición hasta el cuadro del medidor.\n. Si la fuga se encuentra en guarnición o banqueta hacia el cuadro de medidor, y cumple con los criterios establecidos, se agenda una visita para su verificación y posible reparación por parte de la gerencia de atención a usuarios. \n. Sé deberán recabar los siguientes datos del usuario para generar la orden de trabajo:\n. Nombre del titular del servicio.\n. Número telefónico de contacto\n. Número de cuenta\n. Calle y numero\n. Colonia\n. Referencia o puntos clave del domicilio\nUna vez agendada la visita, se informará l usuario que el personal técnico acudirá en un plazo de 24 a 72 horas, dentro del horario abierto de atención técnica de 9:00 am. A 4:00 p.p., sujeto a la carga operativa.\nToda intervención deberá ser registrada en el sistema o bitácora correspondiente, incluyendo evidencia fotográfica antes y después de la atención, así como el nombre del responsable de ejecutar la orden."
+            },
+            {
+                categoria: "ACTUALIZACIÓN",
+                incidencia: "13. \"ACTUALIZACION DE DATOS\"\nLos usuarios pueden requerir actualizar sus datos personales o de contacto registrados en el sistema, con el fin de mantener la información vigente para notificaciones, facturación y atención eficiente del servicio.",
+                solucion: "Protocolo de actuación \n\nEl ciudadano presenta la solicitud de actualización de actualización de datos, aportando en original y copia la siguiente documentación:\n• Escritura o preescritura del inmueble (aplica para fraccionamientos como Sadasi, Ciudad Natura, Haciendas de Guadalupe).\n• Boleta predial del año en curso (excepto si se cuenta únicamente con preescritura)\n• Identificación oficial vigente (INE)\n• Fotografía de la fachada del inmueble\n• Geolocalización impresa del domicilio\n• Fotografía del medidor (en fraccionamientos específicos como Sadasi).\n• En caso de que la escritura no incluya numero oficial, manzana, lote o calle, se solicitara adicionalmente la licencia de alineamiento correspondiente.\n• Si el tramite es realizado por un tercero, deberá presentar carta poder simple, acompañada de copias de las identificaciones del otorgante, del representante y de dos testigos."
+            },
+            {
+                categoria: "ACTUALIZACIÓN",
+                incidencia: "14. \"CAMBIO DE NOMBRE DEL TITULAR DEL SERVICIO\" \n\n*Se presenta la solicitud de cambio de nombre del titular en el contrato del servicio de agua potable y drenaje, derivado de situaciones como compra-venta, herencia, cambios legales o cualquier otro motivo que implique modificar el registro oficial del usuario responsable del pago y administración del servicio.",
+                solucion: "• Se recibe y valida la siguiente documentación:\n• Escritura del inmueble.\n• Boleta predial del ejercicio fiscal vigente.\n• Identificación oficial del nuevo titular (INE).\n• Fotografía de la fachada del domicilio.\n• Geolocalización impresa del inmueble.\n• Se realiza la modificación del nombre del titular en el sistema administrativo."
+            },
+            {
+                categoria: "NUEVA TOMA",
+                incidencia: "15. Instalación de toma nueva de agua o drenaje (con previa autorización).",
+                solucion: "• Se genera el cobro correspondiente al movimiento administrativo.\n• Se toma copia del comprobante de pago y se integra al expediente del usuario.\n• Se notifica al ciudadano que el nuevo nombre aparecerá reflejado en el próximo recibo de cobro."
+            },
+            {
+                categoria: "DUPLICIDAD",
+                incidencia: "16. \"CUENTAS DUPLICADAS\" \n\n La existencia de cuenta duplicada en el sistema, con pagos alternados entre ambas, genera descontrol administrativo, confusión en el historial de consumo y afecta la confiabilidad del patrón de usuarios. En ciertos casos, se presume la creación intencional de una cuenta nueva por parte del usuario para reiniciar su historial, evitando el pago de adeudos anteriores.",
+                solucion: "• Verificar la duplicidad en el sistema, confirmando que ambas cuentas pertenecen al mismo predio y titular, mediante revisión de dirección, numero de medidor, consumo, ubicación en campo y otros datos asociados.\n• Investigar el historial de ambas cuentas, identificando si existen patrones de alternancia de pagos o si la apertura de la segunda cuenta coincide con la acumulación de adeudos en la primera.\n• Se deberá conservar la cuenta que tenga más antigüedad y validar los pagos manualmente de la otra cuenta.\n• En casos extraordinarios, se deberá conservar la cuenta que tenga cargado el contrato original, aunque no sea la mas activa, para mantener la validez jurídica del registro.\n• Solicitar al usuario un oficio de petición por escrito en el que solicite formalmente la baja de la cuenta duplicada y su retiro de ruta y recabar evidencia documental de ambos recibos (activa y duplicada) y realizar un cálculo consolidado que refleje el adeudo o saldo correcto, considerando los pagos realizados."
+            },
+            {
+                categoria: "NOTIFICACIÓN",
+                incidencia: "17. \"EXCEDENTE EN CARGA DE LECTURA\"\n\nEl usuario acude a realizar su pago y manifiesta inconformidad al notar un consumo mas elevado de lo habitual en su recibo. Al revisar la lectura cargada en el sistema y la lectura física del medidor, se detecta que en algunos casos se presenta un ligero excedente en el consumo reflejado. Cabe señalar que este excedente no siempre se debe a un error, ya que en varias ocasiones la lectura ha sido correcta and correspondiente al uso real del agua, aunque mayor al promedio que el usuario suele registrar.",
+                solucion: "\n• Verificar la lectura real del medidor en campo.\n• Confirmar si la lectura cargada es correcta.\n• En caso de error, realizar al ajuste correspondiente en el sistema y respaldar con evidencia de fotografía.\n• Los auxiliares administrativos solo podrán realizar ajustes por excedente cuando se cumplan las siguientes condiciones:\n• Solo se pueda ajustar en periodo que la lectura este en ceros o menor a 20m3.\n• El ajuste correspondiente l ejercicio fiscal actual o al ejercicio fiscal inmediato anterior.\n• De lo contrario deben hacer el pago por los m3 que marca el aviso de pago.\n• En caso de que la lectura sea correcta y no presenta consumos en sistema/se realiza presuntivo de acuerdo a las personas que habitan."
+            },
+            {
+                categoria: "CONTRATOS",
+                incidencia: "18. \"PROCEDIMIENTO PARA IMPRESIÓN DE CONTRATOS\"\n\nEste procedimiento regula la impresión y entrega de contrato a los usuarios, asegurando que se realice de manera ordenada, verificando la correcta captura y validación de la información en el sistema, y garantizando que los documentos oficiales estén disponibles para su firma y archivo.",
+                solucion: "• Integración de contratos: se realiza la recolección mensual de los contratos generados por los auxiliares del área de contratos, para su revisión y validación por parte del coordinador administrativo.\n• Impresión masiva y firma: una vez verificada la documentación, se procede a la impresión masiva de los contratos y se envían al Director General para su firma.\n• Entrega al usuario:\n• Se agenda cita con cada usuario para la entrega formal del contrato firmado."
+            },
+            {
+                categoria: "CANCELACIÓN",
+                incidencia: "19. \"CANCELACION DEL SERVICIO DE AGUA Y DRENAJE\"\n\nEste protocolo establece el procedimiento administrativo que debe seguirse cuando un ciudadano solicita la cancelación definitiva del servicio de agua potable y/o drenaje sanitario. Su objetivo es asegurar que el tramite se lleve a cabo con base en criterios técnicos y administrativos que garanticen el cierre correcto del servicio y la protección de los intereses institucionales.",
+                solucion: "\n• Se agenda una visita de verificación técnica para identificar el punto exacto donde se efectuará la cancelación de la toma de agua y la descarga sanitaria.\n• Una vez realizada la verificación, se emite la orden de trabajo correspondiente y se genera en el sistema el cargo por cancelación, con un monto establecido de $2.024.64.\n• Se elabora el presupuesto formal, e inmediatamente se informa al ciudadano que el tramite incluye tanto la cancelación de la toma como de la descarga sanitaria.\n• Si el ciudadano acepta el procedimiento y el costo, se registra el cargo en el sistema para su facturación.\n• Posteriormente, el usuario deberá acudir al área de cajas para realizar el pago, y regresar con su aprobante para agendar la ejecución.\n• Para completar el trámite, se recaban los siguientes datos:\n• Nombre completo del titular del servicio.\n• Número de cuenta.\n• Número telefónico de contacto.\n• Calle\n• Colonia\n• Referencia del domicilio.\n• Finalmente, se informa al ciudadano que el retiro del servicio se realizara en un plazo de 24 a 72 horas, en un horario de atención de 9:00 a 16:00 horas."
+            },
+            {
+                categoria: "TOMA MUERTA",
+                incidencia: "20. \"TOMA MUERTA\"\n\nLos usuarios acuden a solicitar el tramite de \"toma muerta\" con el argumento de que no ocuparan el servicio temporalmente. Sin embargo, en muchos casos no conocen las condiciones bajo las cuales procede esta solicitud. Esto ha derivado en confusiones, solicitudes improcedentes y expectativas equivocadas por parte de los usuarios.\nPersonal administrativo, en algunos casos, ha recibido y procesado solicitudes de toma muerta sin validar si se cumplen las condiciones necesarias para su aplicación. Por parte del usuario, existe desconocimiento sobre lo que implica una toma muerta, creyendo que un tramite automático, temporal o reversible sin consecuencias, lo cual puede generar reclamos posteriormente al reactivar el servicio.",
+                solucion: "• Informar al usuario que el tramite de toma muerta no se concede automáticamente y que solo puede realizarse cuando se cumplan estrictamente los siguientes requisitos.\n• Que el predio se encuentre en condiciones de terreno baldío, sin construcción ni ocupación.\n• Que el servicio este registrado como medido.\n• Si el predio no cuenta con toma instalada y actualmente el organismo no ha colocado medidores, puede autorizarse el tramite de toma muerta siempre y cuando no exista toma física instalada y sin requerir pago anticipado.\n• Verificar mediante visita técnica o evidencia fotográfica que no haya toma activa ni uso del servicio.\n• Registrar en sistema el cambio a \"toma muerta\", indicando el motivo, fecha de validación y folio de orden de trabajo."
+            },
+            {
+                categoria: "MEDIDOR VOLTEADO",
+                incidencia: "21. \"MEDIDORES INSTALADOS AL REVÉS\"\n\nEl usuario se presenta en oficinas para manifestar que en su recibo presenta un adeudo muy elevado. Tras realizar la revisión correspondiente, se detecta que el medidor de agua está instalado al revés, lo que ha ocasionado un registro incorrecto del consumo, generando un adeudo considerablemente mayor al real.",
+                solucion: "• Esperar la emisión de la orden de trabajo correspondiente, la cual deberá ser cargada en el sistema de mensajería institucional, vinculada al número de oficio.\n• Informar al usuario que debe proceder con la adquisición de un nuevo medidor por cuenta propia en caso de que haya sido por manipulación del mismo.\n• Emitir notificación formal a área jurídica mediante oficio, especificando la situación detectada.\n• En este caso debe ser direccionado al área de jurídico para que se determine su multa o la sanción una vez resuelto, vuelven a ser canalizados a la gerencia de atención a usuarios para los ajustes correspondiente.\n• Realizar el cargo del medidor al usuario, dado que el daño fue ocasionado por una manipulación bimestral.\n• Ejecutar al ajuste de lectura correspondiente en el sistema, con base en la situación validad.\n• Una vez adquirido el nuevo medidor por parte del usuario, se dejará en funcionamiento durante un periodo de un mes a modo de prueba, con el objetivo de verificar que las lecturas sean coherentes y reflejen el consumo real."
+            },
+            {
+                categoria: "SUBSIDIO",
+                incidencia: "22. \"TRAMITE PARA APLICACIÓN DE SUBSIDIOS\"\n\nEste protocolo asegura que la aplicación de subsidios sea otorgada a los usuarios que cumplen con los criterios establecidos, promoviendo la equidad y el correcto uso de los recursos públicos, y evitando rechazos arbitrarios o incongruentes en la atención a los ciudadanos.",
+                solucion: "• Se recibe y verifica la siguiente documentación:\n• Credencial INAPAM.\n• Identificación oficial vigente (INE).\n• CURP\n• Ultimo recibo de servicio pagado sin adeudo.\n• Se revisa en el sistema el historial de consumo del servicio.\n• Si el ciudadano cumple con los requisitos establecidos, se capturan sus datos para formalizar el trámite.\n• Se imprime la solicitud del subsidio para que sea firmada por el beneficiario.\n• Se actualiza el estatus en el padrón de usuarios para que el beneficio se aplique en el siguiente recibo de pago.\n• Se registra en mensajería histórica \n• El tramite para solicitar subsidio puede realizarse en cualquier momento del año.\n• Se informa al usuario que deberá presentarse a renovar su subsidio a principios del año."
+            },
+            {
+                categoria: "FACTIBILIDAD",
+                incidencia: "23. \"Estudio de factibilidad para conexión de agua y drenaje.\"\n\nEste protocolo establece el procedimiento para atender solicitudes de estudios de factibilidad, a fin de determinar la viabilidad técnica de conexión a la red general de agua potable y drenaje sanitario. Su correcta aplicación permite respaldar decisiones técnicas, evitar sobrecargas en la infraestructura y asegurar el cumplimiento de requisitos normativos antes de la contratación del servicio.",
+                solucion: "• El cargo correspondiente al estudio de factibilidad será generado exclusivamente por el área de contratos, con base en la solicitud del ciudadano y el tipo d conexión requerida.\n• Una vez que el ciudadano realice el pago del estudio en el área de cajas, deberá presentar su comprobante para proceder en agendar la visita técnica.\n• Se informa al ciudadano que el personal técnico acudirá al predio en u plazo de 24 a 72 horas, dentro del horario operativo de atención técnica, que comprende de 9:00 a 16:00 horas.\n• El estudio de factibilidad es un paso esencial que permite evaluar la capacidad de la infraestructura existente y determinar la vialidad técnica de incorporar nuevas conexiones al sistema hidráulico municipal. Su adecuada aplicación garantiza decisiones responsables, evita riesgos estructurales y contribuye a una gestión sostenible del recurso hídrico, brindando además certeza técnica y administrativa al ciudadano solicitante."
+            },
+            {
+                categoria: "PRESUPUESTO TOMA",
+                incidencia: "24. \"Presupuesto para toma nueva de agua y drenaje.\"\n\nEste protocolo tiene como finalidad regular el proceso de elaboración y gestión del presupuesto requerido para la instalación de una nueva toma de agua potable y/o descarga sanitaria, asegurando que se realice conforme a las especificaciones técnicas y bajo un marco de claridad y transparencia para el ciudadano.",
+                solucion: "• El presupuesto se elabora con base en la orden de trabajo emitida por el personal técnico, considerando los siguientes conceptos operativos:\n• Elaboración del presupuesto para la introducción del servicio de agua potable.\n• Elaboración del presupuesto para la introducción del servicio de alcantarillado sanitario.\n• Permiso o autorización para conexión, reparación, cambio o modificación de servicio.\n• Corte de pavimento con cortadora especializada.\n• Excavación y ruptura tipo II.\n• Relleno con material producto de excavación.\n• Reposición de pavimento (asfaltico o hidráulico).\n• En caso de que el ciudadano este conforme con el presupuesto, se procede a registrar el cargo correspondiente en el sistema.\n• El ciudadano debe acudir al área de cajas para efectuar el pago, y posteriormente regresar con el comprobante para formalizar la solicitud.\n• Para agendar la visita técnica, se solicita la siguiente información:\n• Nombre completo del titular.\n• Número de cuenta (en caso de ya estar asignado).\n• Número telefónico de contacto\n• Calle\n• Colonia\n• Referencia del domicilio\n• Se informa al ciudadano que la visita técnica se programara en un plazo de 24 a72 horas, dentro del horario de atención de 9:00 a 16:00 horas."
+            },
+            {
+                categoria: "CONTRATOS",
+                incidencia: "25. \"CONTRATACION DE SERVICIOS DE AGUA Y DRENAJE\"\n\nEste protocolo establece el procedimiento administrativo y operativo para la contratación formal del servicio de agua potable y alcantarillado por parte de nuevos usuarios, asegurando el cumplimiento documental, la validación técnica y el seguimiento adecuado desde la solicitud hasta la activación del servicio.",
+                solucion: "• El ciudadano se presenta en el área de atención a usuarios para solicitar la contratación del servicio de agua potable y/o drenaje.\n• Se realízala recepción y revisión de los documentos requeridos, los cuales son:\n• Escritura publica o documento que acredite la propiedad del inmueble.\n• Boleta predial correspondiente al ejercicio fiscal vigente\n• Identificación oficial del titular del servicio (INE)\n• Fotografía de la fachada del inmueble\n• Geolocalización impresa del predio donde se prestará el servicio.\n• Una vez validada la documentación, se elabora y captura en sistema la orden de trabajo para realizar la verificación física del inmueble.\n• Con base en la verificación, se procede a la captura del contrato correspondiente en el sistema institucional.\n• El ciudadano realiza el pago del trámite de contratación en el área de cajas.\n• Posteriormente, el expediente es canalizado al área operativa para la ejecución de la instalación del servicio (toma y/o descarga sanitaria).\n• Finalmente, se informa al ciudadano que la firma y entrega del contrato se realizara en un plazo estimado de 1 a5 días hábiles, dependiendo del flujo de atención y validaciones operativas."
+            },
+            {
+                categoria: "TOMA NUEVA",
+                incidencia: "26. \"SOLICITUD DE TOMA NUEVA DE AGUA Y DRENAJE\"\n\nEste protocolo establece el procedimiento para la atención de solicitudes de instalación de una nueva toma domiciliaria de agua potable y/o drenaje sanitario, asegurando que el tramite se realice bajo criterios técnicos, administrativos y normativos definidos.",
+                solucion: "• Se consulta al ciudadano si ya cuenta con una verificación técnica previa o con una orden de trabajo emitida por personal de cuadrillas.\n• En caso de no contar con ninguno de estos elementos, se procede a agendar una visita de verificación técnica, con el fin de evaluar las condiciones del predio y la vialidad de la conexión.\n• Si el ciudadano presenta una orden de trabajo valida, se procede a elaborar el presupuesto correspondiente, tomando en cuenta las especificaciones técnicas determinadas por el personal técnico.\n• Se informa al ciudadano que, en caso de requerirse materiales adicionales, estos deberán ser adquiridos por su cuenta, previo al inicio de los trabajos.\n• Si el ciudadano esta conforma con el presupuesto, el personal administrativo registra el cargo en el sistema. Posteriormente, el ciudadano deberá acudir al área de cajas para realizar el pago correspondiente.\n• En caso de que el ciudadano no pueda cubrir el monto total, se le ofrece la opción de solicitar un convenio de pago, realizando un anticipo mínimo del 25% del total presupuestado.\n• Una vez cubierto el pago or formalizado el convenio, se procede a programar la ejecución del servicio, para lo cual se recaba la siguiente información:\n• Nombre completo del titular del servicio\n• Número telefónico de contacto\n• Número de cuenta\n• Calle\n• colonia \n• referencia del domicilio\n• se entrega al ciudadano copia del comprobante de pago and se le informa que el personal técnico acudirá en un plazo de 24 a72 horas, dentro del horario de atención de 9:00 a 16:00 horas."
+            },
+            {
+                categoria: "RECONEXIÓN",
+                incidencia: "27. \"RECONEXION DEL SUMINISTRO\"\n\nESTE PROTOCOLO ESTABLECE EL PROCEDIMIENTO QUE DEBE SEGUIRSE PARA RESTABLECER EL SERVICIO DE AGUA POTABLE A LOS USUARIOS CUYO SUMINISTRO FUE SUSPENDIDO POR FALTA DE PAGO U OTRAS CAUSAS JUSTIFICADAS. SU APLICACIÓN GARANTIZA UNA ATENCION EFICIENTE, TRANSPARENTE Y CONFORME AL MARCO NORMATIVO.",
+                solucion: "• Inicialmente, se agenda una verificación técnica para determinar si la reconexión corresponde a una intervención directa e la red general o si requiere canalización a otra área específica.\n• Para iniciar el trámite, el ciudadano deberá proporcionar la siguiente información:\n• Nombre completo del titular del servicio\n• Número de cuenta\n• Número telefónico de contacto\n• Calle\n• Colonia\n• Referencia del domicilio\n• Si, tras la verificación, se confirma que la reconexión es responsabilidad del área operativa, se genera el cargo correspondiente por $1,965.67.\n• El ciudadano deberá acudir al área de cajas para realizar el pago, y posteriormente presentar el comprobante en atención para formalizar la solicitud.\n• Se informa al ciudadano que el servicio será restablecido dentro de un plazo estimado de 24 a 72 horas, en un horario abierto de atención de 9:00 a 16:00 horas."
+            },
+            {
+                categoria: "RAMAL",
+                incidencia: "28. \"CAMBIO DE RAMAL\"\n\nEl presente protocolo tiene como objetivo estandarizar el procedimiento para atender solicitudes de cambio de ramal por parte de los usuarios, asegurando claridad, transparencia, responsabilidad técnica y respaldo administrativo en cada etapa del proceso.",
+                solucion: "• Verificación inicial: Al recibir la solicitud, se consulta al ciudadano si ya se le realizo una verificación técnica previa o si cuenta con una orden de trabajo emitida por el personal técnico de cuadrilla.\n• Agenda de visita técnica: en caso de no contar con verificación ni orden de trabajo, se agenda una visita técnica de campo para evaluar la factibilidad del cambio de ramal.\n• Presupuesto del trabajo: Si el usuario cuenta con una orden de trabajo valida, se procede con la elaboración del presupuesto, considerando las medidas, condiciones y materiales técnicos señalados en dicha orden.\n• Materiales adicionales: se informa al ciudadano que, si se requieren materiales adicionales no contemplados en el presupuesto, estos deberán ser adquiridos por su cuenta.\n• Autorización y pago de presupuesto: Una vez autorizado el presupuesto por el usuario, se procede a cargar el concepto en el sistema, y se solicita al ciudadano acudir al área de cajas para realizar el pago correspondiente.\n• Convenio de pago (opcional):si el usuario no puede liquidar el total en ese momento, podrá firmar un convenio de pago, con un anticipo mínimo del 25% del monto presupuestado.\n• Agendamiento de ejecución: Con el pago o anticipo realizado, se agenda la visita para la ejecución del cambio de ramal. Para ello, se recaba la siguiente información:\n• Nombre completo del titular del servicio\n• Número telefónico de contacto\n• Numero de cuenta \n• Calle\n• Colonia \n• Referencia del domicilio\n• Confirmación y plazo de ejecución\n• Se solicita copia del comprobante de pago al usuario y se le informa que el personal técnico acudirá a realizar los trabajos en un plazo de 24 a 72 horas, dentro del horario abierto de atención de 9:00 a 16:00 horas."
+            },
+            {
+                categoria: "DESAZOLVE",
+                incidencia: "29. \"SOLICITUD DE DESAZOLVE EN VIA PUBLICA\"\n\nEste protocolo tiene como finalidad establecer el procedimiento adecuado para atender las solicitudes de desazolve en la vía pública, asegurando una respuesta oportuna, registro transparente y coordinación efectiva entre las áreas operativas.",
+                solucion: "• Al momento de la solicitud, se informa al ciudadano que se realizara una verificación técnica inicial con el fin de evaluar el grado de afectación y estimar la cantidad de viajes que podrían requerirse para solucionar el problema.\n• Se aclara que, en caso de que la obstrucción corresponda únicamente a la vía pública, el servicio no tendrá ningún costo por el usuario.\n• Si durante la verificación se determina que la obstrucción se origina dentro del domicilio particular, se notificará al ciudadano que tanto la verificación como el servicio de desazolve tendrá un costo adicional, conforme al tabulador vigente.\n• Para programar la visita de verificación, se recabarán los siguientes datos del ciudadano:\n• Nombre de la persona que realiza el reporte\n• Número telefónico de contacto\n• Calle\n• Colonia\n• Referencia or punto de ubicación del domicilio\n• Se informa al ciudadano que el personal técnico acudirá en un plazo de 24 a 72 horas, dentro del horario operativo de atención, que comprende de 9:00 a 16:00 horas."
+            },
+            {
+                categoria: "VERIFICACIÓN",
+                incidencia: "30. \"VERIFICACION PARA SERVICIO DE DESAZOLVE (DOMESTICO, INDUSTRIAL O NO DOMESTICO)\"\n\nEste protocolo establece el procedimiento operativo para atender solicitudes de verificación técnica previas a la prestación del servicio de desazolve, asegurando transparencia, claridad en costos y adecuada planificación técnica según la magnitud del problema.",
+                solucion: "• Se informa al ciudadano que, como primer paso, se realizará una verificación técnica en sitio, con el fin de evaluar la magnitud del problema y determinar el número de viajes o tiempo operativo estimado que se requerirá para realizar el servicio de desazolve.\n• Se aclara que el costo de dicha verificación es de $126.38 (ciento veintiséis pesos con treinta y ocho centavos), miso que debe cubrirse antes de agendar la visita.\n• Registro y pago: si el ciudadano acepta el costo, se registra el servicio en el sistema en el sistema y se solicita que acuda al área de cajas para realizar el pago correspondiente.\n• Una vez efectuado el pago, el ciudadano deberá regresar con el comprobante para agendar formalmente la visita.\n• Para completar el registro, se solicitará la siguiente información del usuario:\n• Nombre completo del titular del servicio.\n• Número telefónico de contacto.\n• Número de cuenta \n• Calle\n• Colonia\n• Referencia del domicilio\n• Se informa al usuario que la visita de verificación se realizara en un plazo de 24 a 72 horas, dentro del horario operativo de atención técnica comprendido entre las 9:00 y las 16:00 horas.\n• Se aclara que el costo total del servicio de desazolve dependerá directamente del número de viajes que se requieran y las horas de trabajo efectivas que demande la solución del problema, conforma al tabulador vigente."
+            },
+            {
+                categoria: "DESAZOLVE",
+                incidencia: "31. \"DESAZOLVE DOMESTICO, INDUSTRIAL O NO DOMESTICO.\"\n\nEste protocolo tiene como finalidad establecer el procedimiento para la atención del servicio de desazolve en periodos de tipo doméstico, industrial o no doméstico, garantizando claridad en el costo, planeación técnica y cumplimiento de tiempos operativos.",
+                solucion: "• Al momento de la solicitud, se consulta al ciudadano si ya se le realizo una verificación técnica previa o si cuenta con una orden de trabajo emitida por el personal de cuadrilla.\n• En caso de no contar con verificación u orden, se informa que se deberá realizar una visita técnica con un costo de $126.38, el cual debe ser cubierto previamente.\n• Si el ciudadano cuenta con una orden de trabajo, se procede a cargar en sistema el concepto correspondiente, de acuerdo al tipo de servicio:\n• Desazolve domestico: $1.117.83\n• Desazolve industrial o no domestico: $2.971.69\n• El monto cargado al sistema puede variar, según el numero de viajes o tiempo operativo requerido, lo cual será especificado en la orden de trabajo técnica.\n• Una vez realizado el pago, el ciudadano deberá presentarse nuevamente con su comprobante para agendar la visita de ejecución del servicio.\n• Para completar el registro, se recaba la siguiente información:\n• Nombre completo del titular del servicio.\n• Número telefónico de contacto\n• Numero de cuenta \n• Calle\n• Colonia\n• Referencia del domicilio\n• Se recibe copia del comprobante de pago y se informa al ciudadano que el personal técnico acudirá en un plazo de 24 a 72 horas, dentro del horario abierto de atención de 9:00 a 16:00 horas."
+            }
+        ];
+
+        // Elementos del DOM
+        const categoriaSelect = document.getElementById('categoria');
+        const incidenciasContainer = document.getElementById('incidencias-container');
+        const buscarBtn = document.getElementById('buscarBtn');
+        const palabraClaveInput = document.getElementById('palabraClave');
+        const buscarPalabraBtn = document.getElementById('buscarPalabraBtn');
+        const resultadoDiv = document.getElementById('resultado');
+
+        let incidenciaSeleccionada = null;
+
+        // Cargar categorías únicas en el select
+        function cargarCategorias() {
+            const categoriasUnicas = [...new Set(datos.map(item => item.categoria))];
+            categoriasUnicas.forEach(categoria => {
+                const option = document.createElement('option');
+                option.value = categoria;
+                option.textContent = categoria;
+                categoriaSelect.appendChild(option);
+            });
+        }
+
+        // Cargar incidencias basadas en la categoría seleccionada
+        function cargarIncidencias() {
+            const categoriaSeleccionada = categoriaSelect.value;
+            incidenciasContainer.innerHTML = '';
+            incidenciaSeleccionada = null;
+            
+            if (categoriaSeleccionada) {
+                const incidenciasFiltradas = datos.filter(item => item.categoria === categoriaSeleccionada);
+                
+                if (incidenciasFiltradas.length > 0) {
+                    incidenciasFiltradas.forEach((item, index) => {
+                        const div = document.createElement('div');
+                        div.className = 'incidencia-item';
+                        div.innerHTML = `<span class="category-badge">${index + 1}</span> ${item.incidencia.substring(0, 120)}${item.incidencia.length > 120 ? '...' : ''}`;
+                        div.setAttribute('data-incidencia', item.incidencia);
+                        
+                        div.addEventListener('click', function() {
+                            // Deseleccionar el item anterior
+                            document.querySelectorAll('.incidencia-item.selected').forEach(el => {
+                                el.classList.remove('selected');
+                            });
+                            
+                            // Seleccionar el nuevo item
+                            this.classList.add('selected');
+                            incidenciaSeleccionada = this.getAttribute('data-incidencia');
+                        });
+                        
+                        incidenciasContainer.appendChild(div);
+                    });
+                } else {
+                    incidenciasContainer.innerHTML = '<p class="no-results">No se encontraron incidencias para esta categoría</p>';
+                }
+            } else {
+                incidenciasContainer.innerHTML = '<p class="no-results">Seleccione una categoría para ver las incidencias</p>';
+            }
+        }
+
+        // Buscar solución por incidencia seleccionada
+        function buscarSolucion() {
+            if (!incidenciaSeleccionada) {
+                resultadoDiv.innerHTML = '<p class="no-results">Por favor, seleccione una incidencia de la lista</p>';
+                return;
+            }
+            
+            const resultado = datos.find(item => item.incidencia === incidenciaSeleccionada);
+            
+            if (resultado) {
+                resultadoDiv.innerHTML = `<h3>Solución/Procedimiento:</h3><p>${resultado.solucion}</p>`;
+            } else {
+                resultadoDiv.innerHTML = '<p class="no-results">No se encontró solución para la incidencia seleccionada</p>';
+            }
+        }
+
+        // Buscar por palabra clave
+        function buscarPorPalabra() {
+            const palabraClave = palabraClaveInput.value.trim().toLowerCase();
+            
+            if (!palabraClave) {
+                resultadoDiv.innerHTML = '<p class="no-results">Por favor, ingrese una palabra clave</p>';
+                return;
+            }
+            
+            const resultados = datos.filter(item => 
+                item.categoria.toLowerCase().includes(palabraClave) || 
+                item.incidencia.toLowerCase().includes(palabraClave) || 
+                item.solucion.toLowerCase().includes(palabraClave)
+            );
+            
+            if (resultados.length > 0) {
+                let html = `<h3>Resultados de búsqueda para "${palabraClave}":</h3>`;
+                resultados.forEach(item => {
+                    // Resaltar la palabra clave en los resultados
+                    const categoriaResaltada = item.categoria.replace(new RegExp(palabraClave, 'gi'), match => 
+                        `<span class="search-highlight">${match}</span>`);
+                    const incidenciaResaltada = item.incidencia.replace(new RegExp(palabraClave, 'gi'), match => 
+                        `<span class="search-highlight">${match}</span>`);
+                    const solucionResaltada = item.solucion.replace(new RegExp(palabraClave, 'gi'), match => 
+                        `<span class="search-highlight">${match}</span>`);
+                    
+                    html += `<div style="margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #ddd;">
+                        <h4>Categoría: ${categoriaResaltada}</h4>
+                        <p><strong>Incidencia:</strong> ${incidenciaResaltada}</p>
+                        <p><strong>Solución/Procedimiento:</strong> ${solucionResaltada}</p>
+                    </div>`;
+                });
+                resultadoDiv.innerHTML = html;
+            } else {
+                resultadoDiv.innerHTML = `<p class="no-results">No se encontraron resultados para "${palabraClave}"</p>`;
+            }
+        }
+
+        // Event Listeners
+        categoriaSelect.addEventListener('change', cargarIncidencias);
+        buscarBtn.addEventListener('click', buscarSolucion);
+        buscarPalabraBtn.addEventListener('click', buscarPorPalabra);
+        palabraClaveInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                buscarPorPalabra();
+            }
+        });
+
+        // Inicializar la página
+        cargarCategorias();
+    </script>
+</body>
+</html>
